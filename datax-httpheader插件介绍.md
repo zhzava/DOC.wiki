@@ -39,48 +39,48 @@ ___
         },  
         "content": [ { 
                 "reader": {
-                     //指定插件为httpreader
-                    "name": "httpreader",
-                    "parameter": {
-					 //指定需要访问的http接口地址
-                     "httpUrl": "http://192.168.0.201:8121/keyPoint/queryByPage",
-					  //请求接口的方式，目前支持get，post
-                      "requestType": "get",
-					  //请求接口要传的参数集合(get、post都可以通过集合传参)
-                      "requestParams": {
-                       "keyPointTypes": "8"
-                      },
-					  //在接口返回的结果需要获取的字段，只需要指定需要落地的字段(属性名)，将会且只会从http请求返回的结果中解析column中的字段
-                       "column": [
-                        "pointCode",
-                        "keyPointName",
-                        "createTime"
-                      ],
-					  //指定返回结果需要解析(落地)的数据对象的key，以json为例，如下结果例子，要使记录落地，需要配置记录在结果中的Key(多层级时用‘->’表示)
-					  "resultChannel": "msg->records",
-					  //设置结果返回类型(未来将支持xml)
-                      "resultType": "json",
-                      //如果接口为分页接口，可以设置开启分页查询，如果不需要可设置为false，后续的参数可以不配置，默认为false，将会根据分页参数配置查询接口所有的页内容(配置一次即可同步分页接口所有数据)
-                      "isPageable": "true",
-					  //指定返回结果分页的数据对象的key，参考resultChannel
-                      "resultPageChannel": "msg",
-					  //分页查询参数名配置，主要是配置页数、页码(查接口时传第几页、每页条数的两个参数的属性名)
-                      "pageRequestConfig": {
-					   //页码
-                       "pageNumField": "pageNo",
-                       //页数
-					   "pageSizeField": "pageSize"
-                      },
-					  //分页属性在结果中的配置，主要是针对部分分页查询接口结果分页参数名与请求时的参数名不一致，因此单独配置(一致的也需要配置)
-                      "pageResultConfig": {
-                       "currentPageField": "current",
-                       "pageSizeField": "size",
-                       "pagesNumField": "pages",
-                       "totalField": "total",
-                       "recordsField": "records"
-                      }
-                    }  
-                },  
+                  //指定插件为httpreader
+                  "name": "httpreader",
+                  "parameter": {
+                    //指定需要访问的http接口地址
+                    "httpUrl": "http://192.168.0.201:8121/keyPoint/queryByPage",
+                    //请求接口的方式，目前支持get，post
+                    "requestType": "get",
+                    //请求接口要传的参数集合(get、post都可以通过集合传参)
+                    "requestParams": {
+                      "keyPointTypes": "8"
+                    },
+                    //在接口返回的结果需要获取的字段，只需要指定需要落地的字段(属性名)，将会且只会从http请求返回的结果中解析column中的字段
+                    "column": [
+                      "pointCode",
+                      "keyPointName",
+                      "createTime"
+                    ],
+                    //指定返回结果需要解析(落地)的数据对象的key，以json为例，如下结果例子，要使记录落地，需要配置记录在结果中的Key(多层级时用‘->’表示)
+                    "resultChannel": "msg->records",
+                    //设置结果返回类型(未来将支持xml)
+                    "resultType": "json",
+                    //如果接口为分页接口，可以设置开启分页查询，如果不需要可设置为false，后续的参数可以不配置，默认为false，将会根据分页参数配置查询接口所有的页内容(配置一次即可同步分页接口所有数据)
+                    "isPageable": "true",
+                    //指定返回结果分页的数据对象的key，参考resultChannel
+                    "resultPageChannel": "msg",
+                    //分页查询参数名配置，主要是配置页数、页码(查接口时传第几页、每页条数的两个参数的属性名)
+                    "pageRequestConfig": {
+                      //页码
+                      "pageNumField": "pageNo",
+                      //页数
+                      "pageSizeField": "pageSize"
+                    },
+                    //分页属性在结果中的配置，主要是针对部分分页查询接口结果分页参数名与请求时的参数名不一致，因此单独配置(一致的也需要配置)
+                    "pageResultConfig": {
+                      "currentPageField": "current",
+                      "pageSizeField": "size",
+                      "pagesNumField": "pages",
+                      "totalField": "total",
+                      "recordsField": "records"
+                    }
+                  }  
+                },
                 "writer": {
 				  //参考https://github.com/alibaba/DataX/blob/master/mysqlwriter/doc/mysqlwriter.md
 				  "name": "mysqlwriter",
