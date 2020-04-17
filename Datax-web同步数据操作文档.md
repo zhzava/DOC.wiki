@@ -20,7 +20,7 @@
 
 _任务管理->添加_
 
-根据已有的任务记录，获取http数据源参数[httpreader插件介绍](https://github.com/zhzava/DOC/wiki/datax-httpheader%E6%8F%92%E4%BB%B6%E4%BB%8B%E7%BB%8D)，以及本文档的参考即可
+根据已有的任务记录，获取http数据源配置参考[httpreader插件介绍](https://github.com/zhzava/DOC/wiki/datax-httpheader%E6%8F%92%E4%BB%B6%E4%BB%8B%E7%BB%8D)，以及本文档的参考即可
 
 ## 3.日志查看
 
