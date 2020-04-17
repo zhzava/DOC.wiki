@@ -11,20 +11,20 @@
 
 用户名|密码：拼音首字母@名字首字母.com|123456，如zhz@zhz.com,wz@wz.com
 
-**两者配合一起用有奇效**
+**两者配合一起用有奇效，datax负责执行，YApi负责前期接口的调试记录**
 
 ***
 
 
 ## 2.新增任务
 
-_任务管理->添加_
+在datax-web中选择 _任务管理->添加_
 
 根据已有的任务记录，获取http数据源配置参考[httpreader插件介绍](https://github.com/zhzava/DOC/wiki/datax-httpheader%E6%8F%92%E4%BB%B6%E4%BB%8B%E7%BB%8D)，以及本文档的参考即可
 
 ## 3.日志查看
 
-_日志管理_
+在datax-web中选择 _日志管理_
 
 ## * 参考
 [去哪儿开源项目YApi教程](https://hellosean1025.github.io/yapi/documents/index.html)
