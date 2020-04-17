@@ -82,32 +82,32 @@ ___
                   }  
                 },
                 "writer": {
-				  //参考https://github.com/alibaba/DataX/blob/master/mysqlwriter/doc/mysqlwriter.md
-				  "name": "mysqlwriter",
-				  "parameter": {
-					//如果需要增量更新，需要确保表中设置了主键，且在reader中也有对应的主键字段属性值
-					"writeMode": "update",
-					"username": "root",
-					"password": "123456",
-					"column": [
-					  "data_Id",
-					  "POINT_CODE",
-					  "KEY_POINT_NAME",
-					  "CREATE_TIME"
-					],
-					"connection": [
-					  {
-						"table": [
-						  "T_INFO_KEY_POINT"
-						],
-						"jdbcUrl": "jdbc:mysql://192.168.0.104:3306/Hive?characterEncoding=utf8"
-					  }
-					]
-				  }
-				}
-            }   
-        ]   
-    }   
+                  //参考https://github.com/alibaba/DataX/blob/master/mysqlwriter/doc/mysqlwriter.md
+                  "name": "mysqlwriter",
+                  "parameter": {
+                    //如果需要增量更新，需要确保表中设置了主键，且在reader中也有对应的主键字段属性值
+                    "writeMode": "update",
+                    "username": "root",
+                    "password": "123456",
+                    "column": [
+                      "data_Id",
+                      "POINT_CODE",
+                      "KEY_POINT_NAME",
+                      "CREATE_TIME"
+                    ],
+                    "connection": [
+                      {
+                        "table": [
+                          "T_INFO_KEY_POINT"
+                        ],
+                        "jdbcUrl": "jdbc:mysql://192.168.0.104:3306/Hive?characterEncoding=utf8"
+                      }
+                    ]
+                  }
+                }
+              }   
+            ]   
+      }   
 }
 ```
 
