@@ -5,7 +5,11 @@
 
 访问[公司datax-web](http://192.168.0.126:8080/index.html)
 
-用户名|密码：名字拼音首字母小写2020|123456
+用户名|密码：名字首字母2020|123456，如：zhz2020,qh2020
+
+顺便介绍一个接口文档管理系统[YApi](http://192.168.0.120:3000/)
+
+用户名|密码：拼音首字母@名字首字母.com|123456，如zhz@zhz.com,wz@wz.com
 
 ## 2.新增任务
 
@@ -18,6 +22,8 @@ _任务管理->添加_
 _日志管理_
 
 ## * 参考
+[去哪儿开源项目YApi教程](https://hellosean1025.github.io/yapi/documents/index.html)
+
 [阿里开源项目datax github地址](https://github.com/alibaba/DataX)
 
 [开源项目datax可视化datax-web Github地址](https://github.com/WeiYe-Jing/datax-web)
