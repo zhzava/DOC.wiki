@@ -1,7 +1,7 @@
 
 # Datax web同步数据操作文档
 
-## 1. 登录
+## 1.登录
 
 访问[公司datax-web](http://192.168.0.126:8080/index.html)
 
@@ -11,9 +11,9 @@
 
 _任务管理->添加_
 
-根据已有的任务记录，以及本文档的参考即可
+根据已有的任务记录，获取http数据源参数[httpreader插件介绍](https://github.com/zhzava/DOC/wiki/datax-httpheader%E6%8F%92%E4%BB%B6%E4%BB%8B%E7%BB%8D)，以及本文档的参考即可
 
-## 日志查看
+## 3.日志查看
 
 _日志管理_
 
