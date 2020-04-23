@@ -9,7 +9,6 @@ ___
 
 datax插件，httpreader插件实现了从Http(支持Webservice)读取数据。在底层实现上，httpreader通过Apache的Http客户端(ws通过cxf)去连接远程的接口，并根据配置的参数获取结果。
 
-
 ## 2 实现原理
 
 简而言之，httpreader通过http客户端去访问远程的接口，并根据用户配置的信息解析请求返回的结果，将返回结果使用DataX自定义的数据类型拼装为抽象的数据集，并传递给下游Writer处理。
@@ -305,7 +304,7 @@ datax插件，httpreader插件实现了从Http(支持Webservice)读取数据。�
 
 * **requestParams**
 	
-	* 描述：请求参数，以JSON对象({key:value})的形式配置
+	* 描述：请求参数，get|post以JSON对象({key:value})的形式配置，webservice心JSON数组([{key1:value1},{key2:value2},{key3-1:value3-1,key3-2:value3-2}])，由于ws使用soap协议，因此参数需要以数组形式配置
  
 	* 必选：否 <br />
  
@@ -547,6 +546,8 @@ datax插件，httpreader插件实现了从Http(支持Webservice)读取数据。�
 略
 
 ## 5 约束限制
+
+基于datax的架构上实现，因此一个Reader只支持一种格式规范的输出；
 
 不支持接口串联配置，通用功能配置复杂，会影响原来功能代码的维护，即使支持也会使用困难(代替方案：考虑开发任务串联的功能或者自己写代码实现)。
 
