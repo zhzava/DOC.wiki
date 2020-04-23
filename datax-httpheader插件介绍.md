@@ -7,7 +7,7 @@ ___
  
 ## 1 快速介绍
 
-开发的datax插件，httpreader插件实现了从Http(即将支持Webservice)读取数据。在底层实现上，httpreader通过Apache的Http客户端去连接远程的接口，并根据配置的参数获取结果。
+datax插件，httpreader插件实现了从Http(支持Webservice)读取数据。在底层实现上，httpreader通过Apache的Http客户端(ws通过cxf)去连接远程的接口，并根据配置的参数获取结果。
 
 
 ## 2 实现原理
@@ -19,7 +19,7 @@ ___
 
 ### 3.1 配置样例
 
-* 配置一个从Http接口同步抽取数据到Mysql的作业(mysql需要提前手动创建表):
+* 配置一个从Http请求的接口通过分页的方式(自动遍历所有页数)，并同步抽取数据到Mysql的作业(mysql需要提前手动创建表):
 
 ```
 {
@@ -111,6 +111,177 @@ ___
 }
 ```
 
+* 配置一个从Http请求的接口(设置头部tokent)，并同步抽取数据到Mysql的作业(mysql需要提前手动创建表):
+
+```
+{
+  "job": {
+    "setting": {
+      "speed": {
+        "byte": 10485760
+      },
+      "errorLimit": {
+        "record": 0,
+        "percentage": 0.02
+      }
+    },
+    "content": [
+      {
+        "reader": {
+          "name": "httpreader",
+          "parameter": {
+            "tokenHttpConfig": {
+              "httpUrl": "http://wj.iot.zjagr.com:9999/accounts/tokens",
+              "requestType": "post",
+              "requestParams": {
+                "username": "lz",
+                "password": "123456"
+              },
+              "redisKey": "zhnyToken",
+              "tokenColumn": "token",
+              "tokenValuePrefix": "Bearer "
+            },
+            "httpUrl": "http://wj.iot.zjagr.com:9999/devices",
+            "requestType": "get",
+            "requestParams": {
+              "type_id": "1"
+            },
+            "column": [
+              "id",
+              "type_id",
+              "account_id",
+              "area_id",
+              "name",
+              "device_sn",
+              "position.lat",
+              "position.lng",
+              "created_at",
+              "updated_at",
+              "type.name",
+              "area.name"
+            ],
+            "resultChannel": "items",
+            "resultType": "json"
+          }
+        },
+        "writer": {
+          "name": "mysqlwriter",
+          "parameter": {
+            "writeMode": "update",
+            "username": "root",
+            "password": "123456",
+            "column": [
+              "ID",
+              "TYPE_ID",
+              "ACCOUNT_ID",
+              "AREA_ID",
+              "NAME",
+              "DEVICE_SN",
+              "LAT",
+              "LNG",
+              "CREATED_AT",
+              "UPDATED_AT",
+              "TYPE_NAME",
+              "AREA_NAME"
+            ],
+            "connection": [
+              {
+                "table": [
+                  "T_ZHNY_DEVICE"
+                ],
+                "jdbcUrl": "jdbc:mysql://192.168.0.105:3306/citybrain?characterEncoding=utf8"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+* 配置一个从webservice请求的接口,并同步抽取数据到Mysql的作业(mysql需要提前手动创建表):
+
+```
+{
+  "job": {
+    "setting": {
+      "speed": {
+        "byte": 10485760
+      },
+      "errorLimit": {
+        "record": 0,
+        "percentage": 0.02
+      }
+    },
+    "content": [
+      {
+        "reader": {
+          "name": "httpreader",
+          "parameter": {
+            "httpUrl": "http://5g_museum.smart-wo.com:8090/webservice/pubWebservice?wsdl",
+            "requestType": "webservice",
+            "requestParams": [
+              {
+                "arg3": 1
+              },
+              {
+                "arg4": 10
+              }
+            ],
+            "wsMethod": "cpjbxxList",
+            "wsTargetNamespace": "http://control.webservice.crrs.com/",
+            "wsServiceName": "ISubWebserviceService",
+            "column": [
+              "id",
+              "bzxlname",
+              "wwmc",
+              "bzdlname",
+              "dqztname",
+              "constant()",
+              "decode(bzxlname,瓷器,1,玉石器、宝石,2,3)"
+            ],
+            "columnCaseSensitivity": false,
+            "resultChannel": "resultMap->entry->value",
+            "resultType": "json",
+            "isPageable": "true",
+            "resultPageChannel": "resultMap->entry->value",
+            "pageRequestConfig": {
+              "pageNumField": "arg3",
+              "pageSizeField": "arg4"
+            }
+          }
+        },
+        "writer": {
+          "name": "mysqlwriter",
+          "parameter": {
+            "writeMode": "update",
+            "username": "root",
+            "password": "123456",
+            "column": [
+              "id",
+              "bzxl_name",
+              "wwmc",
+              "bzdl_name",
+              "dqzt_name",
+              "type_code",
+              "bzxl_code"
+            ],
+            "connection": [
+              {
+                "table": [
+                  "T_INFO_CP"
+                ],
+                "jdbcUrl": "jdbc:mysql://192.168.0.104:3306/Hive?characterEncoding=utf8"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
 
 ### 3.2 参数说明
 
@@ -124,11 +295,13 @@ ___
  
 * **requestType**
  
-	* 描述：请求方式
+	* 描述：请求方式（webservice时，httpUrl需要填写对应的wsdl地址）
  
 	* 必选：是 <br />
  
 	* 默认值：无 <br />
+	
+	* 例子：get|post|webservice
 
 * **requestParams**
 	
@@ -140,7 +313,7 @@ ___
 
 * **column**
 
-	* 描述：填写需要从请求结果中获取的属性，使用JSON的数组描述字段信息，由于http请求结果容易无序，所以此字段不支持[*]配置。
+	* 描述：填写需要从请求结果中获取的属性，使用JSON的数组描述字段信息，由于http请求结果容易无序，所以此字段不支持[*]配置。支持columnParentKey.cloumnChildKey方式，支持表达式：constant(常量),decode(column1,condition1,val1,condition2,val2...,default val)
  
 	* 必选：是 <br />
  
@@ -153,7 +326,7 @@ ___
 	* 必选：是 <br />
  
 	* 默认值：无 <br />
-	
+
 * **resultChannel**
 	
 	* 描述：指定返回结果需要解析(落地)的数据对象的key，以json为例，如下结果例子，要使记录落地，需要配置记录在结果中的Key(多层级时用‘->’表示)
@@ -163,6 +336,118 @@ ___
 	* 默认值：无 <br />
 	
 	* 结果例子： {"code":200,"type":"success","msg":{"offset":0,"total":23,"size":20,"pages":2,"current":1,"searchCount":true,"openSort":true,"ascs":null,"descs":null,"orderByField":null,"records":[{"dataId":303,"pointCode":"440400200000007017","keyPointName":"斗门收费站","x":null,"y":null,"createTime":"2019-09-25 18:00:00","createUser":"zhz","updateTime":"2019-09-25 18:00:00","remarks":"","keyPointType":"8"}],"condition":null,"asc":true},"timestamp":1587095207330} <br />
+
+* **requestHeader**
+ 
+	* 描述：请求头
+ 
+	* 必选：否 <br />
+ 
+	* 默认值：无 <br />
+
+* **tokenHttpConfig**
+
+	* 描述：请求${httpUrl}如果需要带上token时可以在这里配置token的获取(http方式获取)。
+ 
+	* 必选：否 <br />
+ 
+	* 默认值：无 <br />
+
+		* **redisKey**
+
+			* 描述：token缓存在redis中的Key。
+
+			* 必选：否 <br />
+
+			* 默认值：无 <br />
+
+		* **redisTimeOut**
+
+			* 描述：token缓存的Key的过期时间 单位s 默认2天过期。
+
+			* 必选：否 <br />
+
+			* 默认值：无 <br />
+
+		* **httpUrl**
+
+			* 描述：token获取的http请求地址。
+
+			* 必选：否 <br />
+
+			* 默认值：无 <br />
+
+		* **requestParams**
+
+			* 描述：token获取的http请求参数。
+
+			* 必选：否 <br />
+
+			* 默认值：无 <br />
+
+		* **tokenColumn**
+
+			* 描述：token获取的http请求响应数据 token对应字段,"->"分隔，参考resultChannl。
+
+			* 必选：否 <br />
+
+			* 默认值：无 <br />
+
+		* **inHeader**
+
+			* 描述：token获取之后的传值方式 默认true，放在请求头中。
+
+			* 必选：否 <br />
+
+			* 默认值：true <br />
+
+		* **tokenKey**
+
+			* 描述：token的key在请求头中的key, 默认 Authorization。
+
+			* 必选：否 <br />
+
+			* 默认值：Authorization <br />
+
+		* **tokenValuePrefix**
+
+			* 描述：token在请求头中的value前缀。
+
+			* 必选：否 <br />
+
+			* 默认值：无 <br />
+
+* **columnCaseSensitivity**
+
+	* 描述：${column}字段大小写敏感，即是否区分大小写，默认区分。
+ 
+	* 必选：否 <br />
+ 
+	* 默认值：true <br />
+
+* **wsMethod**
+ 
+	* 描述：webservice专用-调用方法名(<wsdl:operation name="{wsMethod}">)
+ 
+	* 必选：否(webservice请求时必填) <br />
+ 
+	* 默认值：无 <br />
+
+* **wsTargetNamespace**
+ 
+	* 描述：webservice专用-wsdl的命名空间(targetNamespace)
+ 
+	* 必选：否(webservice请求时必填) <br />
+ 
+	* 默认值：无 <br />
+
+* **wsServiceName**
+ 
+	* 描述：webservice专用-wsdl的service的名字(<wsdl:service name="{wsServiceName}">)
+ 
+	* 必选：否(webservice请求时必填) <br />
+ 
+	* 默认值：无 <br />
 
 * **isPageable**
     
@@ -257,14 +542,14 @@ ___
 
 都以字符串作为最终类型
 
-
-
 ## 4 性能报告
 
 略
 
 ## 5 约束限制
-略
+
+不支持接口串联配置，通用功能配置复杂，会影响原来功能代码的维护，即使支持也会使用困难(代替方案：考虑开发任务串联的功能或者自己写代码实现)。
+
 ## 6 FAQ
 
 ***
