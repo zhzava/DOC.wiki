@@ -282,6 +282,192 @@ datax插件，httpreader插件实现了从Http(支持Webservice)读取数据。�
 }
 ```
 
+* 从一个http请求获取数据，并把某些列保存到redis，在下一个http请求中使用这些参数，以下提供两个接口分别的配置:
+
+```
+{
+  "job": {
+    "setting": {
+      "speed": {
+        "byte": 10485760
+      },
+      "errorLimit": {
+        "record": 0,
+        "percentage": 0.02
+      }
+    },
+    "content": [
+      {
+        "reader": {
+          "name": "httpreader",
+          "parameter": {
+            "tokenHttpConfig": {
+              "redisKey": "accessToken",
+              "httpUrl": "http://106.54.37.109:3000/api/auth/gettoken",
+              "requestType": "post",
+              "requestParams": {
+                "appKey": "e54242e58a07072572a25f6c984f8501",
+                "appSecret": "5c06cb79a4a376877999ce45413b25ee"
+              },
+              "tokenColumn": "data->accessToken",
+              "tokenKey": "accessToken",
+              "inHeader": false
+            },
+            "httpUrl": "http://106.54.37.109:3000/api/live/video/list",
+            "requestType": "post",
+            "requestParams": {
+              "pageIndex": 1,
+              "pageSize": 10
+            },
+            "column": [
+              "deviceSerial",
+              "channelNo",
+              "deviceName",
+              "liveAddress",
+              "hdAddress",
+              "rtmp",
+              "rtmpHd",
+              "flvAddress",
+              "hdFlvAddress",
+              "status",
+              "exception",
+              "beginTime",
+              "endTime"
+            ],
+            "resultChannel": "data",
+            "resultType": "json",
+            "isPageable": "true",
+            "resultPageChannel": "",
+            "pageRequestConfig": {
+              "pageNumField": "pageIndex",
+              "pageSizeField": "pageSize"
+            },
+            "pageResultConfig": {
+              "totalField": "total",
+              "recordsField": "data"
+            },
+            "redisParamsConfig": {
+              "isEnable": true,
+              "column": [
+                "deviceSerial",
+                "channelNo"
+              ],
+              "paramsKey": "liveVideoSerialAndNo",
+              "ttlTime": -1
+            }
+          }
+        },
+        "writer": {
+          "name": "mysqlwriter",
+          "parameter": {
+            "writeMode": "update",
+            "username": "root",
+            "password": "123456",
+            "column": [
+              "DEVICE_SERIAL",
+              "CHANNEL_NO",
+              "DEVICE_NAME",
+              "LIVE_ADDRESS",
+              "HD_ADDRESS",
+              "RTMP",
+              "RTMP_HD",
+              "FLV_ADDRESS",
+              "HD_FLV_ADDRESS",
+              "STATUS",
+              "EXCEPTION",
+              "BEGIN_TIME",
+              "END_TIME"
+            ],
+            "connection": [
+              {
+                "table": [
+                  "t_data_live_video"
+                ],
+                "jdbcUrl": "jdbc:mysql://192.168.0.105:3306/citybrain?characterEncoding=utf8"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+```
+{
+  "job": {
+    "setting": {
+      "speed": {
+        "byte": 10485760
+      },
+      "errorLimit": {
+        "record": 0,
+        "percentage": 0.02
+      }
+    },
+    "content": [
+      {
+        "reader": {
+          "name": "httpreader",
+          "parameter": {
+            "tokenHttpConfig": {
+              "redisKey": "accessToken",
+              "httpUrl": "http://106.54.37.109:3000/api/auth/gettoken",
+              "requestType": "post",
+              "requestParams": {
+                "appKey": "e54242e58a07072572a25f6c984f8501",
+                "appSecret": "5c06cb79a4a376877999ce45413b25ee"
+              },
+              "tokenColumn": "data->accessToken",
+              "tokenKey": "accessToken",
+              "inHeader": false
+            },
+            "httpUrl": "http://106.54.37.109:3000/api/device/getstatus",
+            "requestType": "post",
+            "requestParams": {
+              "deviceSerial": "redis(liveVideoSerialAndNo,deviceSerial)",
+              "channel": "redis(liveVideoSerialAndNo,channelNo)"
+            },
+            "column": [
+              "deviceSerial",
+              "channel",
+              "privacyStatus",
+              "pirStatus",
+              "alarmSoundMode"
+            ],
+            "resultChannel": "data",
+            "resultType": "json"
+          }
+        },
+        "writer": {
+          "name": "mysqlwriter",
+          "parameter": {
+            "writeMode": "update",
+            "username": "root",
+            "password": "123456",
+            "column": [
+              "DEVICE_SERIAL",
+              "CHANNEL",
+              "PRIVACY_STATUS",
+              "PIR_STATUS",
+              "ALARM_SOUND_MODE"
+            ],
+            "connection": [
+              {
+                "table": [
+                  "t_data_device_state"
+                ],
+                "jdbcUrl": "jdbc:mysql://192.168.0.105:3306/citybrain?characterEncoding=utf8"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
 ### 3.2 参数说明
 
 * **httpUrl**
@@ -304,7 +490,7 @@ datax插件，httpreader插件实现了从Http(支持Webservice)读取数据。�
 
 * **requestParams**
 	
-	* 描述：请求参数，get|post以JSON对象({key:value})的形式配置，webservice心JSON数组([{key1:value1},{key2:value2},{key3-1:value3-1,key3-2:value3-2}])，由于ws使用soap协议，因此参数需要以数组形式配置
+	* 描述：请求参数，get|post以JSON对象({key:value})的形式配置，webservice心JSON数组([{key1:value1},{key2:value2},{key3-1:value3-1,key3-2:value3-2}])，由于ws使用soap协议，因此参数需要以数组形式配置。支持redis()表达式，从Redis中读取参数,格式：redis(keyInRedis)|redis(keyInRedis,columnInRedis)
  
 	* 必选：否 <br />
  
@@ -536,6 +722,46 @@ datax插件，httpreader插件实现了从Http(支持Webservice)读取数据。�
 			* 必选：isPageable为true时必选 <br />
 		 
 			* 默认值：无 <br />
+
+* **redisParamsConfig**
+    
+	* 描述：将请求结果缓存到Reids中
+ 
+	* 必选：否 <br />
+ 
+	* 默认值：无 <br />
+	
+		* **isEnable**
+
+			* 描述：是否启用
+ 
+			* 必选：否 <br />
+		 
+			* 默认值：false <br />
+	
+		* **column**
+
+			* 描述：从响应结果中保存哪些列到Redis中
+ 
+			* 必选：是 <br />
+		 
+			* 默认值：无 <br />
+	
+		* **paramsKey**
+
+			* 描述：是否启用
+ 
+			* 必选：是 <br />
+		 
+			* 默认值：无 <br />
+
+		* **ttlTime**
+
+			* 描述：缓存过期时长
+ 
+			* 必选：否 <br />
+		 
+			* 默认值：-1 <br />
 
 ### 3.3 类型转换
 
